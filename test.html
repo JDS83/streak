@@ -77,8 +77,15 @@ test("currentStreak counts back from yesterday", ()=>
   eq(currentStreak(goods("2026-10-30","2026-11-03"), TODAY), 5));
 test("currentStreak ignores today", ()=>
   eq(currentStreak(goods("2026-11-01","2026-11-04"), TODAY), 3));
-test("currentStreak is 0 when yesterday is empty", ()=>
-  eq(currentStreak(goods("2026-10-13","2026-11-02"), TODAY), 0));
+test("currentStreak skips an empty yesterday", ()=>
+  eq(currentStreak(goods("2026-10-13","2026-11-02"), TODAY), 21));
+test("currentStreak skips several trailing empty days", ()=>
+  eq(currentStreak(goods("2026-10-20","2026-10-29"), TODAY), 10));
+test("currentStreak is 0 when the last set day is bad", ()=>
+  eq(currentStreak(goods("2026-10-20","2026-10-29", {"2026-10-30":"bad"}), TODAY), 0));
+test("currentStreak: an empty day inside the run still breaks it", ()=>
+  eq(currentStreak(goods("2026-10-20","2026-11-03", {"2026-10-31":undefined}), TODAY), 3));
+test("currentStreak is 0 with no data", ()=> eq(currentStreak({}, TODAY), 0));
 test("currentStreak is 0 when yesterday is bad", ()=>
   eq(currentStreak(goods("2026-10-13","2026-11-02", {"2026-11-03":"bad"}), TODAY), 0));
 test("currentStreak spans month boundary and DST", ()=>
@@ -121,8 +128,10 @@ test("newMilestone: null for a bad or cleared day", ()=>{
   eq(newMilestone(goods("2026-11-01","2026-11-02",{[Y]:"bad"}), Y, TODAY), null);
   eq(newMilestone(goods("2026-11-01","2026-11-02"), Y, TODAY), null);
 });
-test("newMilestone: null when the run doesn't end yesterday", ()=>
-  eq(newMilestone(goods("2026-10-20","2026-10-22"), "2026-10-22", TODAY), null));
+test("newMilestone: null when the run isn't the current streak", ()=>
+  eq(newMilestone(goods("2026-10-20","2026-10-22", {"2026-10-25":"bad"}), "2026-10-22", TODAY), null));
+test("newMilestone: celebrates a run followed only by empty days", ()=>
+  eq(name(newMilestone(goods("2026-10-31","2026-11-02"), "2026-11-02", TODAY)), "3 days"));
 test("newMilestone: null when extending past a milestone", ()=>
   eq(newMilestone(goods("2026-10-30",Y), Y, TODAY), null)); // 4 -> 5
 test("newMilestone: filling a gap between two 2-day runs", ()=>
