@@ -9,7 +9,9 @@ stays on your device.
 
 ## Features
 
-- **Current streak:** consecutive good days, counted back from yesterday.
+- **Current streak:** consecutive good days, counted back from the most
+  recent day you've filled in. Days you haven't filled in yet at the end
+  (like yesterday, on a new morning) don't reset it.
 - **Best streak ever:** your longest run of good days.
 - **Milestones:** shows progress toward the next goal (3 days, 1 week,
   2 weeks, then 1–6, 9 and 12 months). When you reach one, a silent toast

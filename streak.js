@@ -28,10 +28,21 @@ function goodRun(data, d, step){
   while(data[fmt(d)] === "good"){ s++; d = addDays(d,step); }
   return s;
 }
-// Consecutive "good" days counting back from yesterday (today isn't
-// editable until it passes). Any day that isn't "good" ends the count.
+// Most recent day up to yesterday that has a value (today isn't editable
+// until it passes), or null if there is none. Empty days after it are days
+// the user hasn't filled in yet, not breaks in the streak.
+function lastSetDay(data, today){
+  const yest = fmt(addDays(today, -1));
+  let last = null;
+  for(const k in data) if(k <= yest && (last === null || k > last)) last = k;
+  return last;
+}
+// Consecutive "good" days ending at the most recent day that has a value.
+// Trailing empty days are skipped, so a new day doesn't reset the streak
+// before it has been filled in. A bad or empty day inside the run ends it.
 function currentStreak(data, today){
-  return goodRun(data, addDays(today, -1), -1); // most recent completed day = yesterday
+  const last = lastSetDay(data, today);
+  return last ? goodRun(data, parse(last), -1) : 0;
 }
 function bestStreak(data){
   const goods = Object.keys(data).filter(k=>data[k]==="good").sort();
@@ -50,12 +61,12 @@ function bestStreak(data){
 // milestones, so only the ones above it count as new (e.g. 12-15 good,
 // marking 16 good: 4 -> 5, nothing new; filling a gap between two 2-day
 // runs: 2 -> 5, "3 days"). We only celebrate when the joined run is the
-// current streak, ending yesterday.
+// current streak, ending at the most recent day that has a value.
 function newMilestone(data, key, today){
   if(data[key] !== "good") return null;
   const day = parse(key);
   const back = goodRun(data, addDays(day,-1), -1), fwd = goodRun(data, addDays(day,1), 1);
-  if(fmt(addDays(day, fwd)) !== fmt(addDays(today, -1))) return null;
+  if(fmt(addDays(day, fwd)) !== lastSetDay(data, today)) return null;
   const before = Math.max(back, fwd), after = back + 1 + fwd;
   // Celebrate the highest milestone newly crossed by this change.
   const crossed = MILESTONES.filter(m => before < m.n && m.n <= after);
